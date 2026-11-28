@@ -102,7 +102,7 @@ export default function Navbar({ theme, toggleTheme, ready = true }) {
               />
             </span>
             <span className="nav-wordmark">
-              F&amp;W <span className="serif">Gllitch</span>
+              <span className="serif">Gllitch</span>
             </span>
           </a>
 

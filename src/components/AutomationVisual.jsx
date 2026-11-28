@@ -42,7 +42,7 @@ export default function AutomationVisual() {
   const [tick, setTick] = useState(0);
   const [runs, setRuns] = useState(0);
   const [events, setEvents] = useState(() =>
-    EVENTS.slice(0, 3).map((t, i) => ({ id: i, t })),
+    [2, 1, 0].map((id) => ({ id, t: EVENTS[id] })),
   );
 
   useEffect(() => {

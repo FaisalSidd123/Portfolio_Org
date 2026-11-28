@@ -2,7 +2,7 @@
 // Edit text here instead of hunting through components.
 
 export const BRAND = {
-  name: "F&W Gllitch",
+  name: "Gllitch",
   short: "Gllitch",
   tagline: "Design & development studio",
 };

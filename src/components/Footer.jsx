@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowUp } from "lucide-react";
+import BrandLogo from "./ui/BrandLogo";
 import { BRAND, CONTACT, NAV_LINKS, SERVICES, SOCIALS } from "../data/site";
 import { scrollToTarget } from "../lib/scroll";
 import { EASE } from "../lib/ease";
@@ -16,6 +17,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer-top">
           <div className="footer-intro">
+            <BrandLogo variant="mark" className="footer-mark" />
             <p className="h3">
               Websites, apps and brands,{" "}
               <span className="serif">designed with care.</span>
@@ -96,7 +98,7 @@ export default function Footer() {
             variants={{ hidden: { y: "100%" }, show: { y: "0%" } }}
             transition={{ duration: 1.2, ease: EASE }}
           >
-            F&amp;W <span className="serif">Gllitch</span>
+            Gllitch
           </motion.span>
         </motion.div>
 

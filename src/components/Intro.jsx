@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { EASE } from "../lib/ease";
 import { lockScroll } from "../lib/scroll";
+import BrandLogo from "./ui/BrandLogo";
 import "./Intro.css";
 
-const WORD = ["F&W", "Gllitch"];
+const WORD = "Gllitch";
 const COUNT_DURATION = 1.9;
 const SLOW_OUT = [0.76, 0, 0.24, 1];
 
@@ -33,8 +34,6 @@ export default function Intro({ onReveal, onDone }) {
     return () => controls.stop();
   }, [progress, onReveal]);
 
-  let letterIndex = 0;
-
   return (
     <motion.div
       className="intro"
@@ -57,26 +56,29 @@ export default function Intro({ onReveal, onDone }) {
         animate={leaving ? { y: -60, opacity: 0 } : undefined}
         transition={{ duration: 0.8, ease: SLOW_OUT }}
       >
+        <motion.div
+          className="intro-logo"
+          initial={{ opacity: 0, scale: 0.7, rotate: -90, clipPath: "circle(0% at 50% 50%)" }}
+          animate={{ opacity: 1, scale: 1, rotate: 0, clipPath: "circle(75% at 50% 50%)" }}
+          transition={{ duration: 1.3, ease: EASE, delay: 0.1 }}
+        >
+          <BrandLogo variant="mark" />
+        </motion.div>
         <div className="intro-word">
-          {WORD.map((part, wi) => (
-            <span key={part} className={`intro-part ${wi === 1 ? "serif accent" : ""}`}>
-              {part.split("").map((ch) => {
-                const i = letterIndex++;
-                return (
-                  <span key={i} className="intro-mask">
-                    <motion.span
-                      className="intro-char"
-                      initial={{ y: "110%", rotate: 8 }}
-                      animate={{ y: "0%", rotate: 0 }}
-                      transition={{ duration: 1, ease: EASE, delay: 0.2 + i * 0.055 }}
-                    >
-                      {ch}
-                    </motion.span>
-                  </span>
-                );
-              })}
-            </span>
-          ))}
+          <span className="intro-part serif accent">
+            {WORD.split("").map((ch, i) => (
+              <span key={i} className="intro-mask">
+                <motion.span
+                  className="intro-char"
+                  initial={{ y: "110%", rotate: 8 }}
+                  animate={{ y: "0%", rotate: 0 }}
+                  transition={{ duration: 1, ease: EASE, delay: 0.35 + i * 0.06 }}
+                >
+                  {ch}
+                </motion.span>
+              </span>
+            ))}
+          </span>
         </div>
 
         <motion.p

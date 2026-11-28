@@ -114,7 +114,7 @@ export default function Hero({ ready = true }) {
               animate={ready ? { opacity: 1, y: 0 } : undefined}
               transition={{ duration: 0.9, ease: EASE, delay: 0.9 }}
             >
-              F&amp;W Gllitch partners with businesses to craft websites, web
+              Gllitch partners with businesses to craft websites, web
               apps and brands that look considered, load fast and bring in real
               results.
             </motion.p>
