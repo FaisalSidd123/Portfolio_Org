@@ -1,266 +1,167 @@
-import { useEffect, useState } from "react";
-import GlitchText from "./GlitchText";
-import Marquee from "./Marquee";
-import { ArrowDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { STACK } from "../data/site";
+import { scrollToTarget } from "../lib/scroll";
+import { Magnetic, SplitReveal } from "./ui/motion";
+import { EASE } from "../lib/ease";
+import AutomationVisual from "./AutomationVisual";
+import "./Hero.css";
 
-const taglines = [
-  "We design premium experiences.",
-  "We build robust web engines.",
-  "We deploy to global edges.",
-  "We grow conversion metrics."
-];
+const ROTATING = ["perform.", "convert.", "scale.", "last."];
 
 export default function Hero() {
-  const [taglineText, setTaglineText] = useState("");
-  const [taglineIndex, setTaglineIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const ref = useRef(null);
+  const [wordIndex, setWordIndex] = useState(0);
 
-  // Typewriter loop
   useEffect(() => {
-    let timer;
-    const currentFullText = taglines[taglineIndex];
+    const id = setInterval(
+      () => setWordIndex((i) => (i + 1) % ROTATING.length),
+      2600,
+    );
+    return () => clearInterval(id);
+  }, []);
 
-    const type = () => {
-      if (!isDeleting) {
-        // Typing characters
-        setTaglineText(currentFullText.slice(0, taglineText.length + 1));
-        
-        if (taglineText === currentFullText) {
-          // Pause before deleting
-          timer = setTimeout(() => setIsDeleting(true), 1800);
-          return;
-        }
-        
-        timer = setTimeout(type, 65);
-      } else {
-        // Backspacing characters
-        setTaglineText(currentFullText.slice(0, taglineText.length - 1));
-        
-        if (taglineText === "") {
-          setIsDeleting(false);
-          setTaglineIndex((prev) => (prev + 1) % taglines.length);
-          return;
-        }
-        
-        timer = setTimeout(type, 35);
-      }
-    };
+  // Soft light that follows the cursor across the hero.
+  const mx = useMotionValue(50);
+  const my = useMotionValue(40);
+  const sx = useSpring(mx, { stiffness: 60, damping: 20 });
+  const sy = useSpring(my, { stiffness: 60, damping: 20 });
+  const spotlight = useMotionTemplate`radial-gradient(600px circle at ${sx}% ${sy}%, var(--accent-soft), transparent 70%)`;
 
-    timer = setTimeout(type, 80);
-    return () => clearTimeout(timer);
-  }, [taglineText, isDeleting, taglineIndex]);
+  const onMove = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    mx.set(((e.clientX - r.left) / r.width) * 100);
+    my.set(((e.clientY - r.top) / r.height) * 100);
+  };
+
+  // Content drifts up and fades as you scroll away.
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+
+  const go = (href) => (e) => {
+    e.preventDefault();
+    scrollToTarget(href);
+  };
 
   return (
-    <section 
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        overflow: "hidden",
-        background: "transparent",
-        borderBottom: "1px solid var(--border-color)",
-      }}
-      className="scanlines"
-    >
+    <section id="top" ref={ref} className="hero" onMouseMove={onMove}>
+      <div className="hero-bg" aria-hidden="true">
+        <div className="hero-grid" />
+        <div className="hero-glow" />
+        <motion.div
+          className="hero-spotlight"
+          style={{ background: spotlight }}
+        />
+      </div>
 
-
-      {/* Main Hero Header */}
-      <div 
-        style={{
-          position: "relative",
-          zIndex: 2,
-          textAlign: "center",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "1.5rem",
-          padding: "0 1.5rem"
-        }}
+      <motion.div
+        className="container hero-content"
+        style={{ y: contentY, opacity: contentOpacity }}
       >
-        <span 
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.85rem",
-            color: "var(--accent-cyan)",
-            letterSpacing: "0.2em"
-          }}
-        >
-          {"// CORE ENGINE_LOADED"}
-        </span>
-
-        {/* Brand Logo Display in Circular Frame */}
-        <div
-          style={{
-            position: "relative",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: "0.5rem",
-          }}
-        >
-          {/* Cyan/Pink Ambient Glow behind logo */}
-          <div
-            style={{
-              position: "absolute",
-              width: "140px",
-              height: "140px",
-              background: "radial-gradient(circle, rgba(0,243,255,0.3) 0%, rgba(255,0,127,0.2) 50%, transparent 70%)",
-              borderRadius: "50%",
-              filter: "blur(20px)",
-              pointerEvents: "none",
-            }}
-          />
-          {/* Circular Frame */}
-          <div
-            style={{
-              width: "100px",
-              height: "100px",
-              borderRadius: "50%",
-              overflow: "hidden",
-              border: "2px solid rgba(255, 255, 255, 0.25)",
-              boxShadow: "0 0 20px rgba(0, 243, 255, 0.4), 0 0 40px rgba(255, 0, 127, 0.2)",
-              position: "relative",
-              zIndex: 2,
-              background: "#000",
-              animation: "hero-logo-float 4s ease-in-out infinite alternate",
-            }}
-            className="hero-brand-logo-container"
+        <div className="hero-copy">
+          <motion.div
+            className="hero-badge"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
           >
-            <img
-              src="/New logo 2.png"
-              alt="GLLITCH Brand Logo"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                borderRadius: "50%",
-              }}
-              className="hero-brand-logo"
-            />
+            <span className="hero-badge-dot" />
+            Design &amp; development studio
+          </motion.div>
+
+          <h1 className="display hero-title">
+            <SplitReveal
+              as="span"
+              inView={false}
+              delay={0.3}
+              stagger={0.07}
+              parts={[{ text: "We design and build digital products that" }]}
+            />{" "}
+            <span className="hero-rotator">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={ROTATING[wordIndex]}
+                  className="serif accent"
+                  initial={{ y: "100%", opacity: 0 }}
+                  animate={{ y: "0%", opacity: 1 }}
+                  exit={{ y: "-100%", opacity: 0 }}
+                  transition={{ duration: 0.65, ease: EASE }}
+                >
+                  {ROTATING[wordIndex]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </h1>
+
+          <div className="hero-bottom">
+            <motion.p
+              className="lead"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: EASE, delay: 0.9 }}
+            >
+              F&amp;W Gllitch partners with businesses to craft websites, web
+              apps and brands that look considered, load fast and bring in real
+              results.
+            </motion.p>
+
+            <motion.div
+              className="hero-ctas"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: EASE, delay: 1.05 }}
+            >
+              <Magnetic>
+                <a
+                  href="#contact"
+                  onClick={go("#contact")}
+                  className="btn btn-primary"
+                >
+                  Start a project
+                  <span className="btn-icon">
+                    <ArrowUpRight size={18} />
+                  </span>
+                </a>
+              </Magnetic>
+              <a href="#work" onClick={go("#work")} className="btn btn-ghost">
+                View our work
+              </a>
+            </motion.div>
           </div>
         </div>
 
-        {/* Huge brand heading: GLLITCH */}
-        <GlitchText 
-          text="GLLITCH" 
-          className="glitch-title"
-          hoverGlitch={true}
-        />
-
-        {/* Typewriter tagline */}
-        <div 
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "1.1rem",
-            color: "var(--text-secondary)",
-            minHeight: "26px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "4px"
-          }}
-        >
-          <span>&gt; {taglineText}</span>
-          <span className="blinking-cursor" style={{ color: "var(--accent-pink)" }}>_</span>
+        <div className="hero-visual">
+          <AutomationVisual />
         </div>
+      </motion.div>
 
-        {/* CTA glitch-flicker hover button */}
-        <div style={{ marginTop: "2rem" }}>
-          <a 
-            href="#portals"
-            style={{
-              display: "inline-flex",
-              padding: "1rem 2.2rem",
-              fontSize: "0.85rem",
-              background: "transparent",
-              color: "#fff",
-              border: "1px solid var(--border-color)",
-              fontFamily: "var(--font-mono)",
-              fontWeight: "bold",
-              borderRadius: "4px",
-              cursor: "pointer",
-              textDecoration: "none",
-              letterSpacing: "0.1em"
-            }}
-            className="glitch-hover btn-magnetic"
-          >
-            ESTABLISH_CONNECTION
-          </a>
+      <div className="marquee" aria-label="Technologies we work with">
+        <div className="marquee-track">
+          {[0, 1].map((dup) => (
+            <ul key={dup} aria-hidden={dup === 1}>
+              {STACK.map((name) => (
+                <li key={name}>
+                  {name}
+                  <span className="marquee-sep">✦</span>
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
       </div>
-
-      {/* Tilted infinite client logo marquee */}
-      <div style={{ position: "absolute", bottom: "10%", left: 0, width: "100%" }}>
-        <Marquee />
-      </div>
-
-      {/* Down Scroll Indicator */}
-      <div 
-        style={{
-          position: "absolute",
-          bottom: "2rem",
-          zIndex: 2,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          color: "var(--text-secondary)",
-          fontSize: "0.75rem",
-          fontFamily: "var(--font-mono)",
-          gap: "8px"
-        }}
-      >
-        <span>SCROLL DOWN</span>
-        <ArrowDown size={14} style={{ animation: "bounce 2s infinite" }} />
-      </div>
-
-      {/* CSS overrides inside hero */}
-      <style>{`
-        .glitch-title {
-          font-size: 5.5rem;
-          font-weight: 900;
-          letter-spacing: -0.04em;
-          line-height: 1.0;
-          color: #fff;
-          text-transform: uppercase;
-        }
-        @media (max-width: 768px) {
-          .glitch-title {
-            font-size: 3.2rem;
-          }
-        }
-        @media (max-width: 480px) {
-          .glitch-title {
-            font-size: 2.3rem;
-            letter-spacing: -0.02em;
-          }
-        }
-        @keyframes bounce {
-          0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-          40% { transform: translateY(-5px); }
-          60% { transform: translateY(-3px); }
-        }
-        @keyframes hero-logo-float {
-          0% { transform: translateY(0px) rotate(0deg); filter: drop-shadow(0 0 16px rgba(0, 243, 255, 0.4)); }
-          50% { transform: translateY(-6px) rotate(1deg); filter: drop-shadow(0 0 22px rgba(255, 0, 127, 0.5)); }
-          100% { transform: translateY(0px) rotate(0deg); filter: drop-shadow(0 0 16px rgba(0, 243, 255, 0.4)); }
-        }
-        @media (max-width: 768px) {
-          .hero-brand-logo-container {
-            width: 80px !important;
-            height: 80px !important;
-          }
-        }
-        @media (max-width: 480px) {
-          .hero-brand-logo-container {
-            width: 65px !important;
-            height: 65px !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

@@ -2,30 +2,33 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/New logo 2.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>F&W GLLITCH // Design. Build. Deploy. Grow.</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet">
+    <title>F&amp;W Gllitch — Design &amp; Development Studio</title>
+    <meta
+      name="description"
+      content="F&W Gllitch is a design and development studio building websites, web apps and brands for ambitious businesses."
+    />
+    <meta name="theme-color" content="#0c0c0d" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Apply saved theme before first paint to avoid a flash -->
+    <script>
+      try {
+        if (localStorage.getItem("gllitch_theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    
-    <!-- Hidden SVG filters for digital distortion/tearing -->
-    <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <filter id="digital-distortion">
-          <feTurbulence type="fractalNoise" baseFrequency="0.06 0.9" numOctaves="1" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="digital-tear">
-          <feTurbulence type="fractalNoise" baseFrequency="0.02 0.35" numOctaves="2" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="R" />
-        </filter>
-      </defs>
-    </svg>
   </body>
 </html>

@@ -1,365 +1,238 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
 import {
-  Home,
-  Layers,
-  Cpu,
-  Briefcase,
-  MessageSquare,
-  Mail,
-  Menu,
-  X,
-} from "lucide-react";
-import { ExpandableTabs } from "./ui/ExpandableTabs";
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+} from "framer-motion";
+import { ArrowUpRight, Moon, Sun } from "lucide-react";
+import { BRAND, NAV_LINKS, SOCIALS } from "../data/site";
+import { scrollToTarget, lockScroll } from "../lib/scroll";
+import { EASE } from "../lib/ease";
+import "./Navbar.css";
 
-// Navigation items — maps to section IDs in App.jsx
-const NAV_TABS = [
-  { title: "Home", icon: Home, href: "#hero" },
-  { title: "Services", icon: Layers, href: "#portals" },
-  { title: "Method", icon: Cpu, href: "#method" },
-  { title: "Work", icon: Briefcase, href: "#work" },
-  { type: "separator" },
-  { title: "Reviews", icon: MessageSquare, href: "#testimonials" },
-  // { title: "Pricing",    icon: DollarSign,    href: "#pricing" },
-  { title: "Contact", icon: Mail, href: "#contact" },
-];
-
-export default function Navbar() {
+export default function Navbar({ theme, toggleTheme }) {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(null);
+  const [hovered, setHovered] = useState(null);
 
-  // Detect scroll depth to trigger background fill
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+    mass: 0.3,
+  });
+
+  // Solid background after leaving the top; hide on scroll down, show on scroll up.
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setScrolled(y > 24);
+    if (open || y < 480) setHidden(false);
+    else if (y > prev + 2) setHidden(true);
+    else if (y < prev - 2) setHidden(false);
+  });
+
+  // Highlight the section currently in view.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const ids = NAV_LINKS.map((l) => l.href.slice(1));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(`#${entry.target.id}`);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    const onTop = () => window.scrollY < 200 && setActive(null);
+    window.addEventListener("scroll", onTop, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onTop);
+    };
   }, []);
 
-  // Smooth-scroll to section when a tab is selected
-  const handleTabChange = (index) => {
-    if (index === null) return;
+  useEffect(() => {
+    lockScroll(open);
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-    // Count separators to map tab index to NAV_TABS slot
-    const realTabs = NAV_TABS.filter((t) => t.type !== "separator");
-    const item = realTabs[index];
-    if (!item?.href) return;
-
-    const target = document.querySelector(item.href);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
-    setMobileOpen(false);
+  const go = (href) => (e) => {
+    e.preventDefault();
+    setOpen(false);
+    // let the menu start closing before scrolling
+    setTimeout(() => scrollToTarget(href), open ? 350 : 0);
   };
 
-  // For mobile: click nav link directly
-  const handleMobileNav = (href) => {
-    const target = document.querySelector(href);
-    if (target) target.scrollIntoView({ behavior: "smooth" });
-    setMobileOpen(false);
-  };
+  const pill = hovered ?? active;
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.19, 1, 0.22, 1] }}
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 5000,
-          height: "72px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 2.5rem",
-          background: scrolled
-            ? "rgba(8, 8, 12, 0.92)"
-            : "transparent",
-          backdropFilter: scrolled ? "blur(20px)" : "none",
-          borderBottom: scrolled
-            ? "1px solid var(--border-color)"
-            : "1px solid transparent",
-          transition: "background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease",
-        }}
+      <motion.header
+        className={`nav ${scrolled ? "is-scrolled" : ""}`}
+        initial={{ y: -100, opacity: 0 }}
+        animate={{ y: hidden ? -100 : 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: EASE }}
       >
-        {/* ── Left: Brand logo & wordmark ── */}
-        <a
-          href="#hero"
-          onClick={(e) => {
-            e.preventDefault();
-            document.querySelector("#hero")?.scrollIntoView({ behavior: "smooth" });
-          }}
-          style={{
-            textDecoration: "none",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.75rem",
-            flexShrink: 0,
-          }}
-        >
-          {/* Brand Logo Image with circular crop and ambient glow */}
-          <div
-            style={{
-              position: "relative",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "40px",
-              height: "40px",
-              borderRadius: "50%",
-              overflow: "hidden",
-              border: "1px solid rgba(255, 255, 255, 0.2)",
-              boxShadow: "0 0 10px rgba(0, 243, 255, 0.3)",
-              background: "#000",
-            }}
-            className="navbar-brand-logo-container"
-          >
-            <img
-              src="/New logo 2.png"
-              alt="GLLITCH Logo"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                borderRadius: "50%",
-                transition: "transform 0.3s ease, filter 0.3s ease",
-              }}
-              className="navbar-brand-logo"
-            />
-          </div>
-
-          {/* Glitching brand name: GLLITCH in white */}
-          <span
-            style={{
-              fontFamily: "var(--font-poppins)",
-              fontWeight: 800,
-              fontSize: "1.25rem",
-              letterSpacing: "0.04em",
-              color: "#ffffff",
-              userSelect: "none",
-            }}
-            className="brand-glitch"
-          >
-            GLLITCH
-          </span>
-        </a>
-
-        {/* ── Center: Expandable Tabs (desktop only) ── */}
-        <div
-          style={{
-            position: "absolute",
-            left: "50%",
-            transform: "translateX(-50%)",
-            display: "flex",
-            alignItems: "center",
-            gap: "4px",
-            background: "rgba(18, 18, 26, 0.92)",
-            border: "1px solid rgba(255, 255, 255, 0.16)",
-            borderRadius: "14px",
-            padding: "5px 8px",
-            boxShadow: "0 12px 36px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255, 255, 255, 0.2)",
-            backdropFilter: "blur(20px)"
-          }}
-          className="navbar-desktop-tabs"
-        >
-          <ExpandableTabs
-            tabs={NAV_TABS}
-            activeColor="var(--accent-cyan)"
-            onChange={handleTabChange}
-          />
-        </div>
-
-        {/* ── Right: CTA + Mobile Toggle ── */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div className="nav-inner">
           <a
-            href="#contact"
-            onClick={(e) => {
-              e.preventDefault();
-              document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="navbar-cta"
+            href="#top"
+            className="nav-brand"
+            onClick={go("#top")}
+            aria-label={`${BRAND.name} — home`}
           >
-            GET IN TOUCH
+            <span className="nav-logo">
+              <img
+                src={theme === "light" ? "/New Logo.png" : "/New logo 2.png"}
+                alt=""
+              />
+            </span>
+            <span className="nav-wordmark">
+              F&amp;W <span className="serif">Gllitch</span>
+            </span>
           </a>
 
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle menu"
-            className="navbar-mobile-toggle"
+          <nav
+            className="nav-links"
+            aria-label="Primary"
+            onMouseLeave={() => setHovered(null)}
           >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-      </motion.nav>
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={go(link.href)}
+                onMouseEnter={() => setHovered(link.href)}
+                className={active === link.href ? "is-active" : ""}
+              >
+                {pill === link.href && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="nav-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="nav-link-label">{link.label}</span>
+              </a>
+            ))}
+          </nav>
 
-      {/* ── Mobile Drawer ── */}
+          <div className="nav-actions">
+            <button
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+              }
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                  style={{ display: "grid" }}
+                >
+                  {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
+                </motion.span>
+              </AnimatePresence>
+            </button>
+
+            <a
+              href="#contact"
+              onClick={go("#contact")}
+              className="btn btn-primary btn-sm nav-cta"
+            >
+              Start a project
+            </a>
+
+            <button
+              className={`menu-toggle ${open ? "is-open" : ""}`}
+              onClick={() => setOpen((v) => !v)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              <span />
+              <span />
+            </button>
+          </div>
+        </div>
+
+        <motion.div className="nav-progress" style={{ scaleX: progress }} />
+      </motion.header>
+
       <AnimatePresence>
-        {mobileOpen && (
+        {open && (
           <motion.div
-            key="mobile-menu"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.28, ease: "easeOut" }}
-            style={{
-              position: "fixed",
-              top: "72px",
-              left: 0,
-              right: 0,
-              zIndex: 4999,
-              background: "rgba(0,0,0,0.97)",
-              backdropFilter: "blur(24px)",
-              borderBottom: "1px solid var(--border-color)",
-              padding: "1.5rem 2rem 2rem",
-            }}
+            className="mobile-menu"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+            data-lenis-prevent
           >
-            <nav style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-              {NAV_TABS.filter((t) => t.type !== "separator").map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.title}
-                    onClick={() => handleMobileNav(tab.href)}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.85rem",
-                      padding: "0.75rem 1rem",
-                      background: "transparent",
-                      border: "none",
-                      borderRadius: "10px",
-                      color: "var(--text-secondary)",
-                      fontFamily: "var(--font-poppins)",
-                      fontSize: "0.95rem",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                      textAlign: "left",
-                      transition: "background 0.2s ease, color 0.2s ease",
-                      letterSpacing: "0.02em",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(255, 255, 255, 0.06)";
-                      e.currentTarget.style.color = "#ffffff";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "transparent";
-                      e.currentTarget.style.color = "var(--text-secondary)";
+            <nav className="mobile-links" aria-label="Mobile">
+              {NAV_LINKS.map((link, i) => (
+                <div className="word-mask" key={link.href}>
+                  <motion.a
+                    href={link.href}
+                    onClick={go(link.href)}
+                    initial={{ y: "110%" }}
+                    animate={{ y: 0 }}
+                    exit={{ y: "110%" }}
+                    transition={{
+                      duration: 0.7,
+                      ease: EASE,
+                      delay: 0.15 + i * 0.06,
                     }}
                   >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "8px",
-                        background: "rgba(255,255,255,0.05)",
-                        color: "var(--accent-cyan)"
-                      }}
-                    >
-                      <Icon size={18} strokeWidth={2} />
-                    </div>
-                    <span>{tab.title}</span>
-                  </button>
-                );
-              })}
-
+                    <span className="mobile-index">0{i + 1}</span>
+                    {link.label}
+                  </motion.a>
+                </div>
+              ))}
+            </nav>
+            <motion.div
+              className="mobile-footer"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: 0.5 } }}
+              exit={{ opacity: 0 }}
+            >
               <a
                 href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleMobileNav("#contact");
-                }}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginTop: "1rem",
-                  padding: "0.8rem 1.5rem",
-                  background: "var(--accent-cyan)",
-                  color: "#000",
-                  fontFamily: "var(--font-poppins)",
-                  fontSize: "0.88rem",
-                  fontWeight: 600,
-                  borderRadius: "8px",
-                  textDecoration: "none",
-                  letterSpacing: "0.03em"
-                }}
+                onClick={go("#contact")}
+                className="btn btn-primary"
               >
-                GET IN TOUCH
+                Start a project <ArrowUpRight size={18} />
               </a>
-            </nav>
+              <div className="mobile-socials">
+                {SOCIALS.map((s) => (
+                  <a
+                    key={s.href}
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="link-underline"
+                  >
+                    {s.label}
+                  </a>
+                ))}
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      <style>{`
-        /* Desktop: show tabs, hide toggle */
-        .navbar-desktop-tabs { display: flex; }
-        .navbar-mobile-toggle { display: none; }
-        .navbar-cta {
-          display: inline-flex;
-          align-items: center;
-          padding: 0.45rem 1.1rem;
-          background: transparent;
-          border: 1px solid rgba(0, 243, 255, 0.4);
-          color: var(--accent-cyan);
-          font-family: var(--font-poppins);
-          font-size: 0.8rem;
-          font-weight: 600;
-          letter-spacing: 0.03em;
-          border-radius: 8px;
-          text-decoration: none;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          white-space: nowrap;
-        }
-        .navbar-cta:hover {
-          background: var(--accent-cyan);
-          color: #000;
-        }
-
-        /* Brand ambient glitch & logo hover */
-        .navbar-brand-logo:hover {
-          transform: scale(1.08);
-          filter: drop-shadow(0 0 12px rgba(0, 243, 255, 0.7)) drop-shadow(-2px 0 0 rgba(255, 0, 127, 0.7));
-        }
-
-        .brand-glitch {
-          position: relative;
-          display: inline-block;
-        }
-        .brand-glitch:hover {
-          animation: brand-glitch-anim 0.4s steps(2, start) infinite;
-        }
-        @keyframes brand-glitch-anim {
-          0%   { text-shadow: 2px 0 var(--accent-cyan), -2px 0 var(--accent-pink); }
-          50%  { text-shadow: -2px 0 var(--accent-cyan),  2px 0 var(--accent-pink); transform: skewX(-2deg); }
-          100% { text-shadow: none; transform: skewX(0); }
-        }
-
-        /* Mobile breakpoint */
-        @media (max-width: 800px) {
-          .navbar-desktop-tabs { display: none !important; }
-          .navbar-mobile-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            border-radius: 8px;
-            padding: 0.4rem;
-            cursor: pointer;
-          }
-          .navbar-cta { display: none; }
-        }
-      `}</style>
     </>
   );
 }

@@ -1,475 +1,319 @@
-import { useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import emailjs from "@emailjs/browser";
-import { Send, User, Mail, FileText, Phone, MapPin, Terminal, ShieldAlert, CheckCircle } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import { CONTACT, SERVICES } from "../data/site";
+import { Magnetic, Reveal, SplitReveal } from "./ui/motion";
+import { EASE } from "../lib/ease";
+import Panel from "./ui/Panel";
+import "./Contact.css";
 
-export default function Contact() {
-  const form = useRef();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState({
-    success: null,
-    message: ""
-  });
-  const [focusedField, setFocusedField] = useState(null);
+// EmailJS — same service/template as before. The template receives
+// from_name, from_email and message.
+const EMAILJS = {
+  serviceId: "service_gqnlnei",
+  templateId: "template_56m4uuc",
+  publicKey: "8zUnTp7KfKeEQns-b",
+};
 
-  const sendEmail = (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setSubmitStatus({ success: null, message: "" });
+const INTERESTS = SERVICES.map((s) => s.title);
+const BUDGETS = ["Under $1k", "$1k – $5k", "$5k – $15k", "$15k+"];
 
-    // Initialize globally as fallback
-    emailjs.init("8zUnTp7KfKeEQns-b");
+const NEXT_STEPS = [
+  "We read your message and reply with a few questions.",
+  "A short call to understand goals, scope and timeline.",
+  "You receive a clear proposal with cost and milestones.",
+];
 
-    emailjs
-      .sendForm(
-        "service_gqnlnei", 
-        "template_56m4uuc", 
-        form.current, 
-        { publicKey: "8zUnTp7KfKeEQns-b" }
-      )
-      .then(
-        (response) => {
-          console.log("EMAILJS SUCCESS:", response.status, response.text);
-          setSubmitStatus({ 
-            success: true, 
-            message: "TRANSMISSION SUCCESSFUL // Connection established. We will get back to you shortly." 
-          });
-          form.current.reset();
-        },
-        (error) => {
-          console.error("EMAILJS ERROR DETAILED:", error);
-          setSubmitStatus({ 
-            success: false, 
-            message: `TRANSMISSION ERROR // Connection failed: ${error?.text || error?.message || "Unknown error"}. Please retry later.` 
-          });
-        }
-      )
-      .finally(() => {
-        setIsSubmitting(false);
-      });
-  };
-
+function Field({
+  label,
+  name,
+  type = "text",
+  textarea = false,
+  required = true,
+}) {
+  const Tag = textarea ? "textarea" : "input";
   return (
-    <section 
-      id="contact" 
-      className="section-padding" 
-      style={{
-        background: "transparent",
-        borderBottom: "1px solid var(--border-color)",
-        position: "relative",
-        overflow: "hidden"
-      }}
-    >
-      {/* Background Decorative Elements */}
-      <div 
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          backgroundImage: "linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
-          pointerEvents: "none",
-          zIndex: 0,
-          opacity: 0.5
-        }}
+    <label className={`field ${textarea ? "field-textarea" : ""}`}>
+      <Tag
+        name={name}
+        type={textarea ? undefined : type}
+        required={required}
+        placeholder=" "
+        rows={textarea ? 4 : undefined}
       />
-
-      <div style={{ position: "relative", zIndex: 1, maxWidth: "1200px", margin: "0 auto", padding: "0 1.5rem" }}>
-        
-        {/* Section Header */}
-        <div style={{ textAlign: "center", marginBottom: "4.5rem" }}>
-          <span style={{ fontFamily: "var(--font-mono)", color: "var(--accent-pink)", fontSize: "0.85rem", letterSpacing: "0.2em" }}>
-            {"// ESTABLISH_COMMUNICATION_LINK"}
-          </span>
-          <h2
-            style={{
-              fontSize: "3.2rem",
-              fontWeight: "950",
-              textTransform: "uppercase",
-              letterSpacing: "-0.04em",
-              margin: "0.8rem 0 0",
-              color: "#fff"
-            }}
-            className="contact-main-title"
-          >
-            INITIATE GLITCHES.
-          </h2>
-          <p style={{ color: "var(--text-secondary)", fontSize: "1.05rem", marginTop: "0.75rem", maxWidth: "600px", margin: "0.75rem auto 0", lineHeight: 1.6 }}>
-            Ready to deploy your next digital breakthrough? Fire a message directly into our main control grid.
-          </p>
-        </div>
-
-        {/* Content Columns */}
-        <div 
-          className="contact-layout-grid"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1.1fr 0.9fr",
-            gap: "4rem",
-            alignItems: "start"
-          }}
-        >
-          {/* Form Side */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-          >
-            <form 
-              ref={form} 
-              onSubmit={sendEmail}
-              style={{
-                background: "rgba(18, 18, 24, 0.65)",
-                border: "1px solid var(--border-color)",
-                borderRadius: "16px",
-                padding: "2.5rem",
-                backdropFilter: "blur(12px)",
-                position: "relative"
-              }}
-            >
-              {/* Subtle top indicator bar */}
-              <div 
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: "1.5rem",
-                  right: "1.5rem",
-                  height: "2px",
-                  background: isSubmitting 
-                    ? "linear-gradient(90deg, var(--accent-cyan), var(--accent-pink))" 
-                    : focusedField 
-                    ? "var(--accent-cyan)" 
-                    : "rgba(255, 255, 255, 0.1)"
-                }}
-              />
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "1.8rem" }}>
-                
-                {/* Field: Name */}
-                <div style={{ position: "relative" }}>
-                  <div 
-                    style={{
-                      position: "absolute",
-                      left: "1rem",
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      color: focusedField === "name" ? "var(--accent-cyan)" : "var(--text-secondary)",
-                      transition: "color 0.25s ease",
-                      pointerEvents: "none",
-                      display: "flex",
-                      alignItems: "center"
-                    }}
-                  >
-                    <User size={18} />
-                  </div>
-                  <input
-                    type="text"
-                    name="from_name"
-                    id="name"
-                    required
-                    onFocus={() => setFocusedField("name")}
-                    onBlur={() => setFocusedField(null)}
-                    placeholder="YOUR_IDENTITY_NAME"
-                    style={inputStyle(focusedField === "name")}
-                  />
-                  <div style={inputFocusBar(focusedField === "name")} />
-                </div>
-
-                {/* Field: Email */}
-                <div style={{ position: "relative" }}>
-                  <div 
-                    style={{
-                      position: "absolute",
-                      left: "1rem",
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      color: focusedField === "email" ? "var(--accent-cyan)" : "var(--text-secondary)",
-                      transition: "color 0.25s ease",
-                      pointerEvents: "none",
-                      display: "flex",
-                      alignItems: "center"
-                    }}
-                  >
-                    <Mail size={18} />
-                  </div>
-                  <input
-                    type="email"
-                    name="from_email"
-                    id="email"
-                    required
-                    onFocus={() => setFocusedField("email")}
-                    onBlur={() => setFocusedField(null)}
-                    placeholder="EMAIL_COMMUNICATION_ADDRESS"
-                    style={inputStyle(focusedField === "email")}
-                  />
-                  <div style={inputFocusBar(focusedField === "email")} />
-                </div>
-
-                {/* Field: Message */}
-                <div style={{ position: "relative" }}>
-                  <div 
-                    style={{
-                      position: "absolute",
-                      left: "1rem",
-                      top: "1.2rem",
-                      color: focusedField === "message" ? "var(--accent-cyan)" : "var(--text-secondary)",
-                      transition: "color 0.25s ease",
-                      pointerEvents: "none",
-                      display: "flex",
-                      alignItems: "center"
-                    }}
-                  >
-                    <FileText size={18} />
-                  </div>
-                  <textarea
-                    name="message"
-                    id="message"
-                    rows="5"
-                    required
-                    onFocus={() => setFocusedField("message")}
-                    onBlur={() => setFocusedField(null)}
-                    placeholder="DESCRIBE_YOUR_PROJECT_PARAMETERS..."
-                    style={{
-                      ...inputStyle(focusedField === "message"),
-                      paddingTop: "1rem",
-                      minHeight: "130px",
-                      resize: "vertical"
-                    }}
-                  />
-                  <div style={inputFocusBar(focusedField === "message")} />
-                </div>
-
-                {/* Status Message Dialog */}
-                <AnimatePresence mode="wait">
-                  {submitStatus.message && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      style={{
-                        padding: "1rem",
-                        borderRadius: "8px",
-                        background: submitStatus.success ? "rgba(0, 243, 255, 0.08)" : "rgba(255, 0, 127, 0.08)",
-                        border: submitStatus.success ? "1px solid rgba(0, 243, 255, 0.3)" : "1px solid rgba(255, 0, 127, 0.3)",
-                        color: submitStatus.success ? "var(--accent-cyan)" : "var(--accent-pink)",
-                        fontFamily: "var(--font-mono)",
-                        fontSize: "0.85rem",
-                        display: "flex",
-                        alignItems: "start",
-                        gap: "0.75rem"
-                      }}
-                    >
-                      <div style={{ marginTop: "2px" }}>
-                        {submitStatus.success ? <CheckCircle size={16} /> : <ShieldAlert size={16} />}
-                      </div>
-                      <span>{submitStatus.message}</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                {/* Submit Button */}
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  style={{
-                    width: "100%",
-                    padding: "1.1rem",
-                    borderRadius: "8px",
-                    background: "transparent",
-                    border: "1px solid var(--accent-cyan)",
-                    color: "var(--accent-cyan)",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "0.9rem",
-                    fontWeight: "bold",
-                    letterSpacing: "0.08em",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "0.75rem",
-                    position: "relative",
-                    overflow: "hidden",
-                    transition: "all 0.25s ease"
-                  }}
-                  className="contact-submit-btn"
-                >
-                  {isSubmitting ? "TRANSMITTING..." : "FIRE_MESSAGE_PACKET"}
-                  <motion.div
-                    animate={isSubmitting ? { x: [0, 6, 0] } : {}}
-                    transition={isSubmitting ? { repeat: Infinity, duration: 1.2 } : {}}
-                    style={{ display: "flex", alignItems: "center" }}
-                  >
-                    <Send size={16} />
-                  </motion.div>
-                </motion.button>
-
-              </div>
-            </form>
-          </motion.div>
-
-          {/* Info Side */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            viewport={{ once: true }}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "2rem"
-            }}
-          >
-            {/* Terminal status box */}
-            <div 
-              style={{
-                background: "rgba(12, 12, 16, 0.8)",
-                border: "1px solid var(--border-color)",
-                borderRadius: "16px",
-                padding: "2rem",
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.85rem",
-                textAlign: "left",
-                boxShadow: "0 10px 30px rgba(0,0,0,0.3)"
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", borderBottom: "1px solid var(--border-color)", paddingBottom: "0.8rem", marginBottom: "1rem" }}>
-                <Terminal size={16} color="var(--accent-cyan)" />
-                <span style={{ color: "#fff", fontWeight: "bold" }}>SYSTEM_DIAGNOSIS_OUTPUT</span>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ color: "var(--text-secondary)" }}>MAIN CORE STATUS:</span>
-                  <span style={{ color: "var(--accent-cyan)", fontWeight: "bold" }}>ACTIVE // 100%</span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ color: "var(--text-secondary)" }}>CONNECTION QUALITY:</span>
-                  <span style={{ color: "var(--accent-pink)", fontWeight: "bold" }}>ENCRYPTED</span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ color: "var(--text-secondary)" }}>SERVER LOCATION:</span>
-                  <span style={{ color: "#fff" }}>US_EAST_EDGE</span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ color: "var(--text-secondary)" }}>PING LATENCY:</span>
-                  <span style={{ color: "var(--accent-cyan)" }}>12ms (STABLE)</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Info details */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-              
-              {/* Info: Email */}
-              <div style={infoItemStyle}>
-                <div style={infoIconStyle("var(--accent-cyan)")}>
-                  <Mail size={18} />
-                </div>
-                <div style={{ textAlign: "left" }}>
-                  <h4 style={{ fontSize: "0.95rem", color: "#fff", fontWeight: "bold", margin: 0 }}>DIRECT EMAIL</h4>
-                  <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", marginTop: "2px" }}>hello@digitalinnovation.com</p>
-                </div>
-              </div>
-
-              {/* Info: Phone */}
-              <div style={infoItemStyle}>
-                <div style={infoIconStyle("var(--accent-pink)")}>
-                  <Phone size={18} />
-                </div>
-                <div style={{ textAlign: "left" }}>
-                  <h4 style={{ fontSize: "0.95rem", color: "#fff", fontWeight: "bold", margin: 0 }}>PHONE HOTLINE</h4>
-                  <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", marginTop: "2px" }}>+1 (555) 123-4567</p>
-                </div>
-              </div>
-
-              {/* Info: Location */}
-              <div style={infoItemStyle}>
-                <div style={infoIconStyle("var(--accent-purple)")}>
-                  <MapPin size={18} />
-                </div>
-                <div style={{ textAlign: "left" }}>
-                  <h4 style={{ fontSize: "0.95rem", color: "#fff", fontWeight: "bold", margin: 0 }}>MAIN BASE HQ</h4>
-                  <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", marginTop: "2px" }}>123 Innovation Blvd, Tech City</p>
-                </div>
-              </div>
-
-            </div>
-          </motion.div>
-        </div>
-
-      </div>
-
-      <style>{`
-        .contact-submit-btn:hover {
-          background: rgba(0, 243, 255, 0.08) !important;
-          box-shadow: 0 0 20px rgba(0, 243, 255, 0.25);
-        }
-        @media (max-width: 800px) {
-          .contact-layout-grid {
-            grid-template-columns: 1fr !important;
-            gap: 2.5rem !important;
-          }
-          .contact-main-title {
-            font-size: 2.2rem !important;
-          }
-        }
-      `}</style>
-    </section>
+      <span className="field-label">{label}</span>
+      <span className="field-line" />
+    </label>
   );
 }
 
-// Helper Styles
-const inputStyle = (isFocused) => ({
-  width: "100%",
-  padding: "1rem 1rem 1rem 3rem",
-  background: isFocused ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.2)",
-  border: isFocused ? "1px solid var(--accent-cyan)" : "1px solid var(--border-color)",
-  borderRadius: "8px",
-  color: "#fff",
-  fontFamily: "var(--font-sans)",
-  fontSize: "0.92rem",
-  outline: "none",
-  transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
-  boxSizing: "border-box"
-});
+function ChipGroup({ label, options, value, onChange, multi = false }) {
+  const toggle = (opt) => {
+    if (multi)
+      onChange(
+        value.includes(opt) ? value.filter((v) => v !== opt) : [...value, opt],
+      );
+    else onChange(value === opt ? "" : opt);
+  };
+  const isOn = (opt) => (multi ? value.includes(opt) : value === opt);
 
-const inputFocusBar = (isFocused) => ({
-  position: "absolute",
-  bottom: 0,
-  left: "8px",
-  right: "8px",
-  height: "1px",
-  background: "linear-gradient(90deg, transparent, var(--accent-cyan), transparent)",
-  opacity: isFocused ? 1 : 0,
-  transition: "opacity 0.25s ease",
-  pointerEvents: "none"
-});
+  return (
+    <fieldset className="chip-group">
+      <legend className="field-legend">{label}</legend>
+      <div className="chip-options">
+        {options.map((opt) => (
+          <button
+            type="button"
+            key={opt}
+            className={`chip-option ${isOn(opt) ? "is-on" : ""}`}
+            aria-pressed={isOn(opt)}
+            onClick={() => toggle(opt)}
+          >
+            {opt}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
-const infoItemStyle = {
-  display: "flex",
-  alignItems: "center",
-  gap: "1.2rem",
-  background: "rgba(18, 18, 24, 0.35)",
-  border: "1px solid var(--border-color)",
-  borderRadius: "12px",
-  padding: "1rem 1.5rem",
-  transition: "transform 0.2s ease, border-color 0.2s ease",
-  cursor: "pointer"
-};
+export default function Contact() {
+  const [interests, setInterests] = useState([]);
+  const [budget, setBudget] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [error, setError] = useState("");
 
-const infoIconStyle = (color) => ({
-  width: "42px",
-  height: "42px",
-  borderRadius: "8px",
-  background: `${color}11`,
-  border: `1px solid ${color}44`,
-  color: color,
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  flexShrink: 0
-});
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+
+    const details = [
+      interests.length ? `Interested in: ${interests.join(", ")}` : null,
+      budget ? `Budget: ${budget}` : null,
+    ].filter(Boolean);
+
+    const message = [
+      ...details,
+      details.length ? "" : null,
+      data.get("message"),
+    ]
+      .filter((l) => l !== null)
+      .join("\n");
+
+    setStatus("sending");
+    setError("");
+    try {
+      await emailjs.send(
+        EMAILJS.serviceId,
+        EMAILJS.templateId,
+        {
+          from_name: data.get("from_name"),
+          from_email: data.get("from_email"),
+          message,
+        },
+        { publicKey: EMAILJS.publicKey },
+      );
+      setStatus("sent");
+      form.reset();
+      setInterests([]);
+      setBudget("");
+    } catch (err) {
+      setStatus("error");
+      setError(err?.text || err?.message || "Something went wrong.");
+    }
+  };
+
+  const contactItems = [
+    CONTACT.email && {
+      icon: Mail,
+      label: CONTACT.email,
+      href: `mailto:${CONTACT.email}`,
+    },
+    CONTACT.phone && {
+      icon: Phone,
+      label: CONTACT.phone,
+      href: `tel:${CONTACT.phone.replace(/\s/g, "")}`,
+    },
+    CONTACT.location && { icon: MapPin, label: CONTACT.location },
+  ].filter(Boolean);
+
+  return (
+    <Panel id="contact" tone="alt" className="section contact">
+      <div className="contact-glow" aria-hidden="true" />
+      <div className="container">
+        <div className="contact-intro">
+          <Reveal>
+            <span className="eyebrow">Contact</span>
+          </Reveal>
+          <SplitReveal
+            className="display contact-title"
+            parts={[
+              { text: "Have a project" },
+              { text: "in mind?", className: "serif accent" },
+            ]}
+          />
+          <Reveal delay={0.2}>
+            <p className="lead">
+              Tell us a little about what you're building. We'll get back to you
+              with next steps and an honest estimate.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="contact-grid">
+          <Reveal className="contact-form-wrap">
+            <AnimatePresence mode="wait">
+              {status === "sent" ? (
+                <motion.div
+                  key="sent"
+                  className="contact-success"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.6, ease: EASE }}
+                >
+                  <motion.span
+                    className="contact-success-icon"
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 260,
+                      damping: 18,
+                      delay: 0.15,
+                    }}
+                  >
+                    <Check size={28} />
+                  </motion.span>
+                  <h3 className="h2">Thank you.</h3>
+                  <p className="lead">
+                    Your message is on its way. We'll be in touch shortly.
+                  </p>
+                  <button
+                    className="btn btn-ghost"
+                    onClick={() => setStatus("idle")}
+                  >
+                    Send another message
+                  </button>
+                </motion.div>
+              ) : (
+                <motion.form
+                  key="form"
+                  className="contact-form"
+                  onSubmit={onSubmit}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <div className="field-row">
+                    <Field label="Your name" name="from_name" />
+                    <Field
+                      label="Email address"
+                      name="from_email"
+                      type="email"
+                    />
+                  </div>
+
+                  <ChipGroup
+                    label="I'm interested in"
+                    options={INTERESTS}
+                    value={interests}
+                    onChange={setInterests}
+                    multi
+                  />
+                  <ChipGroup
+                    label="Budget (optional)"
+                    options={BUDGETS}
+                    value={budget}
+                    onChange={setBudget}
+                  />
+
+                  <Field
+                    label="Tell us about your project"
+                    name="message"
+                    textarea
+                  />
+
+                  <div className="form-footer">
+                    <Magnetic strength={0.2}>
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={status === "sending"}
+                      >
+                        {status === "sending" ? (
+                          <>
+                            Sending <Loader2 size={18} className="spin" />
+                          </>
+                        ) : (
+                          <>
+                            Send message
+                            <span className="btn-icon">
+                              <ArrowUpRight size={18} />
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    </Magnetic>
+                    {status === "error" && (
+                      <p className="form-error" role="alert">
+                        Couldn't send your message ({error}). Please try again
+                        in a moment.
+                      </p>
+                    )}
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
+          </Reveal>
+
+          <Reveal delay={0.15} as="aside" className="contact-aside">
+            <h4 className="modal-label">What happens next</h4>
+            <ol className="next-steps">
+              {NEXT_STEPS.map((step, i) => (
+                <li key={step}>
+                  <span className="next-num">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+
+            {contactItems.length > 0 && (
+              <>
+                <h4 className="modal-label" style={{ marginTop: "2.5rem" }}>
+                  Reach us directly
+                </h4>
+                <ul className="contact-direct">
+                  {contactItems.map(({ icon: Icon, label, href }) => (
+                    <li key={label}>
+                      <Icon size={16} />
+                      {href ? (
+                        <a href={href} className="link-underline">
+                          {label}
+                        </a>
+                      ) : (
+                        <span>{label}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </Reveal>
+        </div>
+      </div>
+    </Panel>
+  );
+}

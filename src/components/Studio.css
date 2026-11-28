@@ -1,0 +1,106 @@
+.studio {
+  padding-top: clamp(4rem, 8vw, 6.5rem);
+}
+
+/* Big moving word bands */
+.studio-bands {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: clamp(4rem, 9vw, 7rem);
+  overflow: hidden;
+}
+.studio-band {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+}
+.studio-band-item {
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(3rem, 9vw, 8.5rem);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+.studio-band-item .serif {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+.studio-band.is-italic .studio-band-item {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-strong);
+}
+.studio-band.is-italic .studio-band-item .serif {
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+}
+.studio-band-star {
+  margin: 0 0.35em;
+  font-size: 0.28em;
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+}
+
+.studio-statement {
+  margin-top: 2rem;
+  font-size: clamp(1.75rem, 3.9vw, 3.4rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  max-width: 1100px;
+}
+.studio-statement .serif {
+  font-size: 1.08em;
+  color: var(--accent);
+}
+
+.studio-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-top: clamp(4rem, 8vw, 6.5rem);
+}
+.studio-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 2rem;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  overflow: hidden;
+  transition: transform 0.6s var(--ease-out);
+}
+.studio-stat::after {
+  content: "";
+  position: absolute;
+  right: -30%;
+  top: -60%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--accent-soft), transparent);
+  transition: transform 0.8s var(--ease-out);
+}
+.studio-stat:hover {
+  transform: translateY(-6px);
+}
+.studio-stat:hover::after {
+  transform: scale(1.4);
+}
+.studio-stat-value {
+  font-size: clamp(2.75rem, 5.5vw, 4.5rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .studio-stats {
+    grid-template-columns: 1fr;
+  }
+}
