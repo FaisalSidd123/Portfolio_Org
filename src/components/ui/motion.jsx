@@ -45,6 +45,7 @@ export function SplitReveal({
   stagger = 0.06,
   as = "h2",
   inView = true,
+  play = true,
 }) {
   const Tag = motion[as];
   const words = [];
@@ -71,7 +72,7 @@ export function SplitReveal({
         whileInView: "show",
         viewport: { once: true, margin: "0px 0px -10% 0px" },
       }
-    : { animate: "show" };
+    : { animate: play ? "show" : "hidden" };
 
   return (
     <Tag

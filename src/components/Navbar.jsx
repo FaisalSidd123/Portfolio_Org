@@ -12,7 +12,8 @@ import { scrollToTarget, lockScroll } from "../lib/scroll";
 import { EASE } from "../lib/ease";
 import "./Navbar.css";
 
-export default function Navbar({ theme, toggleTheme }) {
+export default function Navbar({ theme, toggleTheme, ready = true }) {
+  const [entered, setEntered] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
@@ -59,10 +60,14 @@ export default function Navbar({ theme, toggleTheme }) {
   }, []);
 
   useEffect(() => {
-    lockScroll(open);
+    if (!open) return;
+    lockScroll(true);
     const onKey = (e) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      lockScroll(false);
+    };
   }, [open]);
 
   const go = (href) => (e) => {
@@ -79,8 +84,9 @@ export default function Navbar({ theme, toggleTheme }) {
       <motion.header
         className={`nav ${scrolled ? "is-scrolled" : ""}`}
         initial={{ y: -100, opacity: 0 }}
-        animate={{ y: hidden ? -100 : 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: EASE }}
+        animate={{ y: hidden || !ready ? -100 : 0, opacity: ready ? 1 : 0 }}
+        transition={{ duration: entered ? 0.6 : 0.9, ease: EASE, delay: entered ? 0 : 0.5 }}
+        onAnimationComplete={() => ready && setEntered(true)}
       >
         <div className="nav-inner">
           <a

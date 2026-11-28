@@ -2,6 +2,7 @@ import Lenis from "lenis";
 
 // Single Lenis instance shared by the whole app.
 let lenis = null;
+let locked = false;
 
 export function initSmoothScroll() {
   if (lenis) return lenis;
@@ -14,6 +15,7 @@ export function initSmoothScroll() {
     smoothWheel: true,
     autoRaf: true,
   });
+  if (locked) lenis.stop();
   return lenis;
 }
 
@@ -36,10 +38,11 @@ export function scrollToTarget(href) {
 }
 
 /** Pause page scrolling (e.g. while a modal is open). */
-export function lockScroll(locked) {
+export function lockScroll(lock) {
+  locked = lock;
   if (lenis) {
-    if (locked) lenis.stop();
+    if (lock) lenis.stop();
     else lenis.start();
   }
-  document.documentElement.style.overflow = locked ? "hidden" : "";
+  document.documentElement.style.overflow = lock ? "hidden" : "";
 }

@@ -18,7 +18,7 @@ import "./Hero.css";
 
 const ROTATING = ["perform.", "convert.", "scale.", "last."];
 
-export default function Hero() {
+export default function Hero({ ready = true }) {
   const ref = useRef(null);
   const [wordIndex, setWordIndex] = useState(0);
 
@@ -75,7 +75,7 @@ export default function Hero() {
           <motion.div
             className="hero-badge"
             initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
           >
             <span className="hero-badge-dot" />
@@ -86,6 +86,7 @@ export default function Hero() {
             <SplitReveal
               as="span"
               inView={false}
+              play={ready}
               delay={0.3}
               stagger={0.07}
               parts={[{ text: "We design and build digital products that" }]}
@@ -110,7 +111,7 @@ export default function Hero() {
             <motion.p
               className="lead"
               initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={ready ? { opacity: 1, y: 0 } : undefined}
               transition={{ duration: 0.9, ease: EASE, delay: 0.9 }}
             >
               F&amp;W Gllitch partners with businesses to craft websites, web
@@ -121,7 +122,7 @@ export default function Hero() {
             <motion.div
               className="hero-ctas"
               initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={ready ? { opacity: 1, y: 0 } : undefined}
               transition={{ duration: 0.9, ease: EASE, delay: 1.05 }}
             >
               <Magnetic>
@@ -143,9 +144,14 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="hero-visual">
+        <motion.div
+          className="hero-visual"
+          initial={{ opacity: 0, y: 50, scale: 0.96 }}
+          animate={ready ? { opacity: 1, y: 0, scale: 1 } : undefined}
+          transition={{ duration: 1.3, ease: EASE, delay: 0.45 }}
+        >
           <AutomationVisual />
-        </div>
+        </motion.div>
       </motion.div>
 
       <div className="marquee" aria-label="Technologies we work with">

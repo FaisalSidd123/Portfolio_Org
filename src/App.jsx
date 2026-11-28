@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { initSmoothScroll, destroySmoothScroll } from "./lib/scroll";
 
+import Intro from "./components/Intro";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Services from "./components/Services";
@@ -12,6 +13,17 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 
 const THEME_KEY = "gllitch_theme";
+const INTRO_KEY = "gllitch_intro_seen";
+
+// Play the intro once per browser session, and never for reduced motion.
+function shouldPlayIntro() {
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    return sessionStorage.getItem(INTRO_KEY) !== "1";
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
   const [theme, setTheme] = useState(() =>
@@ -30,6 +42,18 @@ export default function App() {
     }
   }, [theme]);
 
+  const [showIntro, setShowIntro] = useState(shouldPlayIntro);
+  const [ready, setReady] = useState(!showIntro);
+  const reveal = useCallback(() => setReady(true), []);
+  const finishIntro = useCallback(() => {
+    setShowIntro(false);
+    try {
+      sessionStorage.setItem(INTRO_KEY, "1");
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+
   useEffect(() => {
     initSmoothScroll();
     return () => destroySmoothScroll();
@@ -37,9 +61,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Navbar theme={theme} toggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))} />
+      {showIntro && <Intro onReveal={reveal} onDone={finishIntro} />}
+      <Navbar ready={ready} theme={theme} toggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))} />
       <main>
-        <Hero />
+        <Hero ready={ready} />
         <Services />
         <Work />
         <Process />
